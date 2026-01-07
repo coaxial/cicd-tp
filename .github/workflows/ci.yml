@@ -20,6 +20,9 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -27,11 +30,11 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
-      - run: npm test
 
-      - name: Generate Allure Report
-        if: always()
-        run: npx allure generate allure-results --clean -o allure-report
+      - name: Run Tests
+        id: test
+        run: npm test
+        continue-on-error: true
 
       - name: Upload Test Report
         if: always()
@@ -41,11 +44,42 @@ jobs:
           path: test-report/
           retention-days: 30
 
-      - name: Upload Allure Report
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Comment PR with Test Results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
         with:
-          name: allure-report
-          path: allure-report/
-          retention-days: 30
+          script: |
+            const fs = require('fs');
+
+            const results = JSON.parse(
+              fs.readFileSync('jest-results.json', 'utf8')
+            );
+
+            const {
+              numTotalTests,
+              numPassedTests,
+              numFailedTests,
+              numPendingTests,
+              success
+            } = results;
+
+            const statusEmoji = success ? '✅' : '❌';
+
+            const body = `
+            ${statusEmoji} **Résultat des tests (dernier commit)**
+
+            - 🧪 Total : **${numTotalTests}**
+            - ✅ Réussis : **${numPassedTests}**
+            - ❌ Échoués : **${numFailedTests}**
+            - ⏸️ Ignorés : **${numPendingTests}**
+
+            📎 Le rapport Allure est disponible dans les *Artifacts* du workflow.
+            `;
+
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
 

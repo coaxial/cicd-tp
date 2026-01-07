@@ -11,17 +11,6 @@ module.exports = {
         expand: true,
       },
     ],
-    [
-      'jest-junit',
-      {
-        outputDirectory: './allure-results',
-        outputName: 'junit.xml',
-        classNameTemplate: '{classname}',
-        titleTemplate: '{title}',
-        ancestorSeparator: ' > ',
-        usePathForSuiteName: true,
-      },
-    ],
   ],
   coverageDirectory: 'coverage',
 };
