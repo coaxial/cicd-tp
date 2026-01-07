@@ -1,7 +1,7 @@
 const { getGreeting } = require("../../src/greeting");
 
 describe("getGreeting", () => {
-  it("retourne le message 'Hello world!' sans nom", () => {
+  it("returns the hello world message", () => {
     expect(getGreeting()).toBe("Hello world!");
   });
 
@@ -10,7 +10,7 @@ describe("getGreeting", () => {
   });
 
   it("retourne le message avec un nom vide", () => {
-    expect(getGreeting("")).toBe("Hello world! From ");
+    expect(getGreeting("")).toBe("Hello world!");
   });
 
   it("retourne le message avec un nom contenant des espaces", () => {

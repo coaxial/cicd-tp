@@ -6,17 +6,43 @@ on:
   pull_request:
     branches:
       - master
+permissions:
+  pull-requests: write
+  checks: write
+
 jobs:
   lint:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v6
-        with: 
+      - name: checkout code
+        uses: actions/checkout@v5
+
+      - name: setup runtime
+        uses: actions/setup-node@v6
+        with:
           node-version-file: ".nvmrc"
+
       - name: Install dependencies
         run: npm ci
+
       - name: Execute les tests unitaires
         run: npm test
+
+      - name: Install allure
+        uses: action
+
       - name: Linter le code
         run: npm run lint
+
+        # 4. Run tests (must use Allure reporter)
+      - name: Run tests and generate report
+        run: npx allure run -- npm run test
+        # This generates allure-results/ directory and creates allure-report/ with summary.json
+
+        # 5. Post summary to PR
+      - name: Run Allure Action
+        uses: allure-framework/allure-action@v0
+        with:
+          report-directory: "./allure-report"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
